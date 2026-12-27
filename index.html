@@ -182,8 +182,8 @@ const gTex=(f,srgb)=>{const t=gLoad.load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping
 const reflRT=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,type:rt.texture.type});
 const reflCam=new THREE.PerspectiveCamera();
 const RU={tRefl:{value:reflRT.texture},texMat:{value:new THREE.Matrix4()},wet:{value:.6},rtime:{value:0}};
-const floorMat=new THREE.MeshStandardMaterial({map:gTex('assets/ground_albedo.webp',true),normalMap:gTex('assets/ground_normal.webp',false),normalScale:new THREE.Vector2(.9,.9),
-  roughnessMap:gTex('assets/ground_hr.webp',false),roughness:1,metalness:0,color:col(0x4c4c4c)});
+const floorMat=new THREE.MeshStandardMaterial({map:gTex('assets/textures/ground_albedo.webp',true),normalMap:gTex('assets/textures/ground_normal.webp',false),normalScale:new THREE.Vector2(.9,.9),
+  roughnessMap:gTex('assets/textures/ground_hr.webp',false),roughness:1,metalness:0,color:col(0x4c4c4c)});
 floorMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,RU);
   sh.vertexShader='varying vec3 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=`uniform sampler2D tRefl;uniform mat4 texMat;uniform float wet,rtime;varying vec3 vW;
@@ -1185,7 +1185,7 @@ function fruitCenters(geo){
   geo.userData.fc=bodies.filter(b=>b[4]).map(b=>new V3(b[0]/b[3],b[1]/b[3],b[2]/b[3]));
   return bodies.filter(b=>b[4]).length||1;
 }
-if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/mango-tree.json',g=>{
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load('assets/models/mango-tree.glb',g=>{
   const o=g.scene;o.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new V3()),c=b.getCenter(new V3());
   const inner=new THREE.Group();inner.add(o);inner.position.set(-c.x,-b.min.y,-c.z);
@@ -1233,22 +1233,22 @@ function fit(g,o){const b=new THREE.Box3().setFromObject(g),sz=b.getSize(new V3(
   if(o.p)outer.position.copy(o.p);if(o.ry)outer.rotation.y=o.ry;scene.add(outer);
   outer.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});return outer;}
 function loadAsset(url,cb){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load(url,g=>{try{cb(g);}catch(e){console.warn(url,e);}},undefined,()=>{});}
-loadAsset('assets/a-torii.json',g=>{const r=fit(g.scene,{h:5.2,p:new V3(XEND-.8,0,(ZB+ZF)/2)});});
-loadAsset('assets/a-street.json',g=>{const S2=[
+loadAsset('assets/models/torii.glb',g=>{const r=fit(g.scene,{h:5.2,p:new V3(XEND-.8,0,(ZB+ZF)/2)});});
+loadAsset('assets/models/street.glb',g=>{const S2=[
     ['Cardboard_Box',{w:.66,ry:.35,p:new V3(2.2,0,ZB+1.35)}],['Cube001',{w:.7,ry:-.2,p:new V3(3.4,0,ZB+1.25)}],
   ['Cone',{h:.7,p:new V3(XEND+2.6,0,ZB+.7)}],['cup1',{h:.12,p:new V3(1.95,0,1.25)}],
   ['Bottle2',{w:.32,ry:.8,p:new V3(-.75,0,1.7)}]];
   for(const [n,o] of S2)fit(grab(g.scene,[n]),o);});
 /* alley clutter: dumpster, bins, bags, boxes, shutters, electrical box */
 const wallFit=(g,names,o,wz,sd)=>{const r=fit(names?grab(g.scene,names):g.scene.clone(),Object.assign({ry:sd>0?0:Math.PI},o));const d=new THREE.Box3().setFromObject(r).getSize(new V3()).z;r.position.z=wz+sd*(d/2+.02);return r;};
-loadAsset('assets/a-bin2.json',g=>{wallFit(g,null,{h:1.36,p:new V3(-2.7,0,0)},ZB,1);oldDump.forEach(b=>b.visible=false);});
-loadAsset('assets/a-bags.json',g=>{wallFit(g,null,{h:.68,ry:.3,p:new V3(-4.15,0,0)},ZB,1);});
-loadAsset('assets/a-bins.json',g=>{wallFit(g,['LowPoly'],{h:1.05,ry:-.15,p:new V3(4.25,0,0)},ZB,1);wallFit(g,null,{h:1.25,p:new V3(-20.6,0,0)},ZB,1);});
-loadAsset('assets/a-cases.json',g=>{oldCrates.forEach(b=>b.visible=false);
+loadAsset('assets/models/bin2.glb',g=>{wallFit(g,null,{h:1.36,p:new V3(-2.7,0,0)},ZB,1);oldDump.forEach(b=>b.visible=false);});
+loadAsset('assets/models/bags.glb',g=>{wallFit(g,null,{h:.68,ry:.3,p:new V3(-4.15,0,0)},ZB,1);});
+loadAsset('assets/models/bins.glb',g=>{wallFit(g,['LowPoly'],{h:1.05,ry:-.15,p:new V3(4.25,0,0)},ZB,1);wallFit(g,null,{h:1.25,p:new V3(-20.6,0,0)},ZB,1);});
+loadAsset('assets/models/cases.glb',g=>{oldCrates.forEach(b=>b.visible=false);
   const c1=wallFit(g,['BoxA'],{h:.44,ry:.1,p:new V3(2.7,0,0)},ZB,1);const top=new THREE.Box3().setFromObject(c1).max.y;
   wallFit(g,['BoxB001'],{h:.4,ry:.3,p:new V3(3.45,0,0)},ZB,1);wallFit(g,null,{h:.62,ry:.15,p:new V3(-7.7,0,0)},ZB,1);});
-loadAsset('assets/a-shutter.json',g=>{wallFit(g,null,{w:3,p:new V3(-11.6,0,0)},ZF,-1);wallFit(g,null,{w:3,p:new V3(-24.6,0,0)},ZB,1);});
-loadAsset('assets/a-ebox.json',g=>{const r=wallFit(g,null,{h:1.45,p:new V3(-8.3,.13,0)},ZF,-1);r.position.z-=.04;});
+loadAsset('assets/models/shutter.glb',g=>{wallFit(g,null,{w:3,p:new V3(-11.6,0,0)},ZF,-1);wallFit(g,null,{w:3,p:new V3(-24.6,0,0)},ZB,1);});
+loadAsset('assets/models/ebox.glb',g=>{const r=wallFit(g,null,{h:1.45,p:new V3(-8.3,.13,0)},ZF,-1);r.position.z-=.04;});
 
 
 /* scanned mango ("Mango Scan LOWPOLY", EvanLegrand, CC BY 4.0) replaces the fruit shapes of both trees */
@@ -1256,7 +1256,7 @@ let MANGO=null;const MANGO_G=new C(.55,.95,.42);
 function setupModelMangos(){if(!MANGO||!TM||TM.mangos||!TM.fruitMesh)return;const pts=TM.fruitMesh.geometry.userData.fc||[];
   modelGroup.updateMatrixWorld(true);TM.mangos=pts.map(p=>{const v=p.clone().applyMatrix4(TM.fruitMesh.matrixWorld);modelGroup.worldToLocal(v);
     const h=new THREE.Group();h.position.copy(v);h.rotation.y=Math.random()*6.28;const m=MANGO.proto.clone();h.add(m);modelGroup.add(h);return{h,v:Math.random(),ph:Math.random()*6};});}
-loadAsset('assets/a-mango.json',g=>{let src=null;g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(m.isMesh&&!src)src=m;});if(!src)return;
+loadAsset('assets/models/mango.glb',g=>{let src=null;g.scene.updateMatrixWorld(true);g.scene.traverse(m=>{if(m.isMesh&&!src)src=m;});if(!src)return;
   const mat=new THREE.MeshStandardMaterial({map:src.material.map,roughness:.45,metalness:0});
   const inner=src.clone();inner.material=mat;src.matrixWorld.decompose(inner.position,inner.quaternion,inner.scale);
   const tmp=new THREE.Group();tmp.add(inner);const bb=new THREE.Box3().setFromObject(tmp),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());inner.position.sub(c);
@@ -1271,9 +1271,9 @@ loadAsset('assets/a-mango.json',g=>{let src=null;g.scene.updateMatrixWorld(true)
     grp.position.set(-c.x,-c.y,-c.z);const r=new THREE.Group();r.add(grp);r.rotation.y=R90;const o=new THREE.Group();o.add(r);o.scale.setScalar(len/sz.z);
     o.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;const mt=m.material.clone();if(mt.map){mt.emissiveMap=mt.map;mt.emissive=new C(.22,.22,.25);}hazeFog(mt);m.material=mt;});protos.push(o);};
   const done=()=>{if(--pending>0||!protos.length)return;flyers.forEach((f,i)=>{const b=f.g.children[0];if(b&&b.geometry&&b.geometry.type==='SphereGeometry')b.visible=false;f.g.add(protos[i%protos.length].clone());});};
-  loadAsset('assets/a-fly2.json',g=>{for(const n of['SF_LODs_set_002_01','SF_LODs_set_002_02','SF_LODs_set_002_03'])addProto(grab(g.scene,[n]),4.6);done();});
-  loadAsset('assets/a-fly4.json',g=>{for(const n of['sci-fi_LODs_set_004_01','sci-fi_LODs_set_004_02','sci-fi_LODs_set_004_03'])addProto(grab(g.scene,[n]),4.8);done();});
-  loadAsset('assets/a-fly12.json',g=>{const k=new THREE.Group();g.scene.updateMatrixWorld(true);const c=g.scene.clone();k.add(c);addProto(k,6.2);done();});}
+  loadAsset('assets/models/fly2.glb',g=>{for(const n of['SF_LODs_set_002_01','SF_LODs_set_002_02','SF_LODs_set_002_03'])addProto(grab(g.scene,[n]),4.6);done();});
+  loadAsset('assets/models/fly4.glb',g=>{for(const n of['sci-fi_LODs_set_004_01','sci-fi_LODs_set_004_02','sci-fi_LODs_set_004_03'])addProto(grab(g.scene,[n]),4.8);done();});
+  loadAsset('assets/models/fly12.glb',g=>{const k=new THREE.Group();g.scene.updateMatrixWorld(true);const c=g.scene.clone();k.add(c);addProto(k,6.2);done();});}
 /* walking crowd: removed for now */
 let crowdMixers=[];
 const crowdSeams=[];
@@ -1288,7 +1288,7 @@ function staggerCrowd(root,clip,mx){const meshes=[];root.traverse(o=>{if(o.isSki
 for(const p of peds)p.g.visible=false;peds.length=0; // crowd removed for now
 
 /* more set dressing: flying cars, wall units, neon signs */
-loadAsset('assets/a-flyers.json',g=>{
+loadAsset('assets/models/flyers.glb',g=>{
   const types=['SF_LODs_set_008_01','SF_LODs_set_008_02','SF_LODs_set_008_03'];
   const glowC=[new C(.15,.8,1.1),new C(1,.2,.8),new C(.2,1,.5)];
   const mk=i=>{const r=fit(grab(g.scene,[types[i%3]]),{l:3.6});scene.remove(r);r.rotation.y=R90;
@@ -1296,7 +1296,7 @@ loadAsset('assets/a-flyers.json',g=>{
     for(const x of[-.42,.42]){const ug=new THREE.Mesh(new THREE.BoxGeometry(.06,.03,2.2),new THREE.MeshBasicMaterial({color:glowC[i%3]}));ug.position.set(x,.02,0);r.add(ug);}return r;};
   flyers.forEach((f,i)=>{f.g.children.forEach(m=>{if(m.isMesh)m.visible=false;});const r=mk(i);r.position.y=-.4;f.g.add(r);});
 });
-loadAsset('assets/a-airco.json',g=>{
+loadAsset('assets/models/airco.glb',g=>{
   ACU.forEach(a=>{const r=fit(grab(g.scene,['Airco']),{s:.0095,ry:a.sd>0?0:Math.PI});const sz=new THREE.Box3().setFromObject(r).getSize(new V3());
     r.position.set(a.x,a.sill-.12-sz.y,a.wz+a.sd*(sz.z/2+.01));a.b.visible=false;});
   const wall=(n,o,wz,sd)=>{const r=fit(grab(g.scene,[n]),Object.assign({s:.0095,ry:sd>0?0:Math.PI},o));const d=new THREE.Box3().setFromObject(r).getSize(new V3()).z;r.position.z=wz+sd*d/2;return r;};
@@ -1304,7 +1304,7 @@ loadAsset('assets/a-airco.json',g=>{
   wall('BigVent',{p:new V3(-11.3,0,0)},ZB,1);
   wall('Poster',{s:.0062,p:new V3(3.9,1.15,0)},ZB+.02,1);});
 const NEONGLB=new Set();
-loadAsset('assets/a-neons.json',g=>{
+loadAsset('assets/models/neons.glb',g=>{
   g.scene.traverse(m=>{if(m.isMesh){m.material.emissiveIntensity=2.6;m.castShadow=false;NEONGLB.add(m.material);}});
   const proj=(n,h,x,y,wz,sd)=>{const r=fit(grab(g.scene,[n]),{h,p:new V3(x,y,wz+sd*.85)});r.traverse(m=>{if(m.isMesh)m.castShadow=false;});
     box(.05,.05,.6,M.dark,x,y+h*.85,wz+sd*.3,scene,false);return r;};
@@ -1485,7 +1485,7 @@ for(const [x,y0,n] of[[-6.6,7.6,4],[-13.8,8.4,5],[-21.5,7.2,3],[-28.5,8.8,4]]){
 /* steam: soft, slow puffs from street gullies, tinted by the light they drift through */
 const steamPx={value:300};
 const GULLIES=[];
-const SMOKE_TEX=new THREE.TextureLoader().load('assets/a-smoke.webp');SMOKE_TEX.generateMipmaps=false;SMOKE_TEX.minFilter=THREE.LinearFilter;
+const SMOKE_TEX=new THREE.TextureLoader().load('assets/textures/smoke.webp');SMOKE_TEX.generateMipmaps=false;SMOKE_TEX.minFilter=THREE.LinearFilter;
 function steamSource(x,y,z,o){const N=o.n||64,seeds=new Float32Array(N),pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){seeds[i]=i/N+Math.random()*.01;pos[i*3]=x+(Math.random()-.5)*.5;pos[i*3+1]=y;pos[i*3+2]=z+(Math.random()-.5)*.25;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('seed',new THREE.BufferAttribute(seeds,1));
@@ -1509,7 +1509,7 @@ void main(){vec2 q=gl_PointCoord-.5;float a=vS+vL*1.2,c=cos(a),s=sin(a);q=mat2(c
   ANIM.push(t=>{u.time.value=reduce?3:t;});}
 steamSource(-4.2,0,3.35,{n:40,col:new C(.42,.32,.22),drift:[.25,0,-.05],alpha:.42,size:1.8});
 steamSource(-17.6,0,1.7,{n:40,col:new C(.3,.35,.4),drift:[.35,0,.05],alpha:.52,size:2});
-loadAsset('assets/a-grate.json',g=>{for(const [x,z] of GULLIES){const pit=new THREE.Mesh(new THREE.PlaneGeometry(.36,.74),new THREE.MeshBasicMaterial({color:0x010101}));pit.rotation.x=-R90;pit.position.set(x,.003,z);scene.add(pit);
+loadAsset('assets/models/grate.glb',g=>{for(const [x,z] of GULLIES){const pit=new THREE.Mesh(new THREE.PlaneGeometry(.36,.74),new THREE.MeshBasicMaterial({color:0x010101}));pit.rotation.x=-R90;pit.position.set(x,.003,z);scene.add(pit);
     const r=fit(grab(g.scene,['ms_drainGrate_0']),{w:.85,ry:R90,p:new V3(x,-.028,z)});r.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;m.material.color.multiplyScalar(.55);}});}});
 ANIM.push(()=>{steamPx.value=rt.height/2/Math.tan(camera.fov*Math.PI/360);});
 const toriiL=new THREE.PointLight(col(0xffb070),1.1,9,1.5);toriiL.position.set(XEND+.8,4,(ZB+ZF)/2);scene.add(toriiL);

@@ -69,9 +69,10 @@ Der Spielstand (Wachstum, Ernte, Einstellungen) wird im `localStorage` des Brows
 ## Projektstruktur
 
 ```
-index.html   Szene, Simulation, UI, Shader
-assets/      3D-Modelle (glTF als .json, Buffer eingebettet) und Texturen (.webp)
-preview/     Vorschaubilder für README und Social Preview
+index.html          Szene, Simulation, UI, Shader
+assets/models/      17 3D-Modelle als .glb (Texturen eingebettet)
+assets/textures/    Boden-Texturen und Rauch-Flipbook (.webp)
+preview/            Vorschaubilder für README und Social Preview
 ```
 
 Die Modelle wurden für das Web vereinfacht (weniger Polygone, kleinere Texturen). Mangobaum, Automat-Innenleben, Wände, Regen, Boden-Reflexionen, Hologramme und Megastrukturen sind prozedural in `index.html` erzeugt.
@@ -96,7 +97,7 @@ Die Modelle wurden für das Web vereinfacht (weniger Polygone, kleinere Texturen
 - Garbage Bin von [Glen Ortiz](https://sketchfab.com/roberto_ortiz)
 - Garbage Bin von [kubassa](https://sketchfab.com/kubassa)
 
-Rauch-Textur für den Gully-Dampf (`assets/a-smoke.webp`): Flipbook aus einer Rauch-Bildsequenz. **Quelle und Lizenz hier noch eintragen.**
+Rauch-Textur für den Gully-Dampf (`assets/textures/smoke.webp`): Flipbook aus einer Rauch-Bildsequenz. **Quelle und Lizenz hier noch eintragen.**
 
 Schriften: [DotGothic16](https://fonts.google.com/specimen/DotGothic16), [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) und [VT323](https://fonts.google.com/specimen/VT323) über Google Fonts (SIL Open Font License).
 
